@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
 
   <!-- Meta Pixel Code -->
   <script>
@@ -161,12 +161,12 @@
 
     <div class="page-nav-scroll-wrap">
       <div class="page-nav-track">
-        <a href="index.html?v=10" class="page-nav-pill"><span class="nav-pill-num">1</span> <span class="nav-pill-icon">🏠</span> <span data-i18n="nav_home">होम</span></a>
-        <a href="products.html?v=10" class="page-nav-pill active"><span class="nav-pill-num">2</span> <span class="nav-pill-icon">🥛</span> <span data-i18n="nav_products">डेयरी उत्पाद</span></a>
-        <a href="farm.html?v=10" class="page-nav-pill"><span class="nav-pill-num">3</span> <span class="nav-pill-icon">🌿</span> <span data-i18n="nav_farm">हमारा फ़ार्म</span></a>
-        <a href="bulk.html?v=10" class="page-nav-pill"><span class="nav-pill-num">4</span> <span class="nav-pill-icon">🏢</span> <span data-i18n="nav_bulk">बल्क ऑर्डर्स</span></a>
-        <a href="payment.html?v=10" class="page-nav-pill"><span class="nav-pill-num">5</span> <span class="nav-pill-icon">💳</span> <span data-i18n="nav_payment">पेमेंट</span></a>
-        <a href="contact.html?v=10" class="page-nav-pill"><span class="nav-pill-num">6</span> <span class="nav-pill-icon">📞</span> <span data-i18n="nav_contact">संपर्क व लोकेशन</span></a>
+        <a href="index.html?v=11" class="page-nav-pill"><span class="nav-pill-num">1</span> <span class="nav-pill-icon">🏠</span> <span data-i18n="nav_home">होम</span></a>
+        <a href="products.html?v=11" class="page-nav-pill active"><span class="nav-pill-num">2</span> <span class="nav-pill-icon">🥛</span> <span data-i18n="nav_products">डेयरी उत्पाद</span></a>
+        <a href="farm.html?v=11" class="page-nav-pill"><span class="nav-pill-num">3</span> <span class="nav-pill-icon">🌿</span> <span data-i18n="nav_farm">हमारा फ़ार्म</span></a>
+        <a href="bulk.html?v=11" class="page-nav-pill"><span class="nav-pill-num">4</span> <span class="nav-pill-icon">🏢</span> <span data-i18n="nav_bulk">बल्क ऑर्डर्स</span></a>
+        <a href="payment.html?v=11" class="page-nav-pill"><span class="nav-pill-num">5</span> <span class="nav-pill-icon">💳</span> <span data-i18n="nav_payment">पेमेंट</span></a>
+        <a href="contact.html?v=11" class="page-nav-pill"><span class="nav-pill-num">6</span> <span class="nav-pill-icon">📞</span> <span data-i18n="nav_contact">संपर्क व लोकेशन</span></a>
       </div>
     </div>
   </nav>
@@ -177,14 +177,14 @@
     <section class="subpage-hero">
       <div class="container">
         <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <a href="index.html?v=10" data-i18n="breadcrumb_home">होम</a>
+          <a href="index.html?v=11" data-i18n="breadcrumb_home">होम</a>
           <span class="breadcrumb-sep">/</span>
           <span class="current" data-i18n="breadcrumb_products">डेयरी उत्पाद (पेज 2)</span>
         </nav>
         <h1 class="subpage-title" data-i18n="products_heading">हमारे डेयरी उत्पाद</h1>
         <p class="subpage-desc" data-i18n="products_subheading">हर दिन ताज़गी और गुणवत्ता का भरोसा — मालपुरा में होम डिलीवरी के साथ।</p>
         <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
-          <a href="index.html?v=10" class="top-nav-btn-prev" style="padding: 9px 16px;">◀ पिछला पेज (1. होम)</a>
+          <a href="index.html?v=11" class="top-nav-btn-prev" style="padding: 9px 16px;">◀ पिछला पेज (1. होम)</a>
         </div>
       </div>
     </section>
@@ -238,6 +238,27 @@
                 </div>
               </div>
 
+              <!-- Delivery Slot Selector -->
+              <div class="delivery-slot-selector" role="radiogroup" aria-label="Delivery Slot">
+                <span class="variant-label" data-i18n="product_slot_label">डिलीवरी स्लॉट:</span>
+                <div class="slot-options">
+                  <label>
+                    <input type="radio" name="milkSlot" value="morning" checked class="slot-radio">
+                    <span class="slot-btn" data-i18n="slot_morning">🌅 सुबह (6–9 AM)</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="milkSlot" value="evening" class="slot-radio">
+                    <span class="slot-btn" data-i18n="slot_evening">🌇 शाम (6–8 PM)</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Live Total Price -->
+              <div class="product-total-bar">
+                <span class="product-total-label" data-i18n="product_total_label">कुल राशि (Total):</span>
+                <span class="product-total-value" id="total-milk">₹70</span>
+              </div>
+
               <!-- Stepper & Order CTA -->
               <div class="product-action-row">
                 <div class="qty-stepper">
@@ -284,6 +305,12 @@
                 </div>
               </div>
 
+              <!-- Live Total Price -->
+              <div class="product-total-bar">
+                <span class="product-total-label" data-i18n="product_total_label">कुल राशि (Total):</span>
+                <span class="product-total-value" id="total-ghee">₹1200</span>
+              </div>
+
               <div class="product-action-row">
                 <div class="qty-stepper">
                   <button type="button" class="qty-btn" data-product="ghee" data-action="minus" aria-label="Decrease quantity">−</button>
@@ -306,7 +333,7 @@
           <span class="next-page-badge">👉 अगला पेज (Next Page)</span>
           <h3 class="next-page-title">🌿 हमारा प्राकृतिक डेयरी फ़ार्म देखें (Our Dairy Farm)</h3>
           <p class="next-page-desc">हमारी स्वस्थ देशी गायें, मुर्रा नस्ल की भैंसें, हरा पौष्टिक चारा और दूध निकालने की स्वच्छ व आधुनिक प्रक्रिया देखें।</p>
-          <a href="farm.html?v=10" class="btn-next-page-cta">
+          <a href="farm.html?v=11" class="btn-next-page-cta">
             <span>डेयरी फ़ार्म पेज खोलें (Open Farm Page ➔)</span>
           </a>
         </div>
@@ -399,14 +426,14 @@
   <!-- Floating Persistent Next Page Button -->
   <div class="floating-page-nav" id="floatingPageNav">
     <span class="float-page-tag">पेज 2/6</span>
-    <a href="farm.html?v=10">👉 अगला पेज (फ़ार्म) ➔</a>
+    <a href="farm.html?v=11">👉 अगला पेज (फ़ार्म) ➔</a>
   </div>
 
   <div class="toast-notice" id="toastNotice" role="status" aria-live="polite"></div>
 
   <!-- Scripts -->
-  <script src="js/config.js?v=10"></script>
-  <script src="js/translations.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/config.js?v=11"></script>
+  <script src="js/translations.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>

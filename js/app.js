@@ -10,6 +10,7 @@
   const state = {
     currentLang: 'hi', // Default language is Hindi
     milkType: 'cow',   // Default milk selection
+    deliverySlot: 'morning', // Default delivery slot
     selectedVariants: {
       milk: '1kg',
       ghee: '1kg'
@@ -17,6 +18,11 @@
     quantities: {
       milk: 1,
       ghee: 1
+    },
+    subPlan: {
+      milkType: 'cow',
+      qty: 1,
+      slot: 'morning'
     }
   };
 
@@ -64,6 +70,11 @@
 
     // 4. Setup product pricing and listeners
     setupProducts();
+
+    // 4b. Setup Subscription Calculator, FAQ Accordion, and Scroll Reveal
+    setupSubscriptionCalc();
+    setupFaqAccordion();
+    setupScrollReveal();
 
     // 5. Setup Google Maps and Payment configuration
     setupMapAndPayment();
@@ -129,6 +140,30 @@
 
     // Update dynamic product buttons and selectors
     updateProductButtons(lang);
+    updateSubscriptionSummary();
+  }
+
+  /**
+   * Compute and render Live Total Price for a product card
+   */
+  function updateProductTotal(prodKey) {
+    const prodConfig = CONFIG.PRODUCTS[prodKey];
+    if (!prodConfig) return;
+
+    const variantId = state.selectedVariants[prodKey];
+    let unitPrice = prodConfig.price;
+    if (prodConfig.variants && variantId) {
+      const vObj = prodConfig.variants.find((v) => v.id === variantId);
+      if (vObj) unitPrice = vObj.price;
+    }
+
+    const qty = state.quantities[prodKey] || 1;
+    const total = unitPrice * qty;
+
+    const totalEl = document.getElementById(`total-${prodKey}`);
+    if (totalEl) {
+      totalEl.textContent = `₹${total}`;
+    }
   }
 
   /**
@@ -141,6 +176,7 @@
       if (priceEl) {
         priceEl.textContent = `₹${item.price}`;
       }
+      updateProductTotal(key);
     }
 
     // Milk Type Radio Selection listener
@@ -148,6 +184,13 @@
     milkRadios.forEach((radio) => {
       radio.addEventListener('change', (e) => {
         state.milkType = e.target.value;
+      });
+    });
+
+    // Delivery Slot Radio Selection listener
+    document.querySelectorAll('input[name="milkSlot"]').forEach((radio) => {
+      radio.addEventListener('change', (e) => {
+        state.deliverySlot = e.target.value;
       });
     });
 
@@ -167,6 +210,7 @@
         if (priceEl && price) {
           priceEl.textContent = `₹${price}`;
         }
+        updateProductTotal(prod);
       });
     });
 
@@ -186,6 +230,7 @@
         }
         input.value = val;
         state.quantities[prod] = val;
+        updateProductTotal(prod);
       });
     });
 
@@ -198,6 +243,7 @@
         input.value = val;
         const prod = input.id.replace('qty-', '');
         state.quantities[prod] = val;
+        updateProductTotal(prod);
       });
     });
 
@@ -270,19 +316,25 @@
     // Retrieve selected variant details (e.g. 500 gm, 250 gm)
     const selectedVariantId = state.selectedVariants[prodKey];
     let variantLabel = '';
+    let unitPrice = prodConfig.price;
     if (prodConfig.variants && selectedVariantId) {
       const vObj = prodConfig.variants.find((v) => v.id === selectedVariantId);
       if (vObj) {
         variantLabel = lang === 'hi' ? vObj.label_hi : vObj.label_en;
+        unitPrice = vObj.price;
       }
     }
+    const totalAmount = unitPrice * qty;
 
     // If Milk, attach selected milk type (Cow Milk vs Buffalo Milk) and pack size
     if (prodKey === 'milk') {
       const typeLabel = state.milkType === 'cow' 
         ? (lang === 'hi' ? 'गाय का दूध (Cow Milk)' : 'Cow Milk')
         : (lang === 'hi' ? 'भैंस का दूध (Buffalo Milk)' : 'Buffalo Milk');
-      const details = variantLabel ? `${typeLabel} - ${variantLabel}` : typeLabel;
+      const slotLabel = state.deliverySlot === 'evening'
+        ? (lang === 'hi' ? 'शाम 6:00-8:00 PM' : 'Evening 6:00-8:00 PM')
+        : (lang === 'hi' ? 'सुबह 6:00-9:00 AM' : 'Morning 6:00-9:00 AM');
+      const details = variantLabel ? `${typeLabel} - ${variantLabel}, ${slotLabel}` : `${typeLabel}, ${slotLabel}`;
       productName = `${productName} [${details}]`;
     } else if (variantLabel) {
       productName = `${productName} [${variantLabel}]`;
@@ -290,14 +342,16 @@
 
     // Build message
     const template = dict.wa_msg_product;
-    const formattedItem = `${productName} (मात्रा / Qty: ${qty})`;
+    const formattedItem = `${productName} (मात्रा / Qty: ${qty}, कुल राशि / Total: ₹${totalAmount})`;
     const message = template.replace('{product}', formattedItem);
 
     // Track Meta Pixel InitiateCheckout / Order
     trackMetaPixel('InitiateCheckout', {
       content_name: productName,
       content_category: 'Dairy Products',
-      num_items: qty
+      num_items: qty,
+      value: totalAmount,
+      currency: 'INR'
     });
 
     // Open WhatsApp URL
@@ -536,19 +590,139 @@
   }
 
   /**
+   * Monthly Daily Milk Subscription Calculator
+   */
+  function updateSubscriptionSummary() {
+    const estEl = document.getElementById('subMonthlyEstimate');
+    if (!estEl) return;
+
+    const unitRate = (CONFIG.PRODUCTS && CONFIG.PRODUCTS.milk) ? CONFIG.PRODUCTS.milk.price : 70;
+    const dailyCost = state.subPlan.qty * unitRate;
+    const monthlyCost = Math.round(dailyCost * 30);
+    const suffix = state.currentLang === 'hi' ? '/ माह (30 दिन)' : '/ month (30 days)';
+    estEl.textContent = `₹${monthlyCost.toLocaleString('en-IN')} ${suffix}`;
+  }
+
+  function setupSubscriptionCalc() {
+    const subOrderBtn = document.getElementById('subOrderBtn');
+    if (!subOrderBtn) return;
+
+    document.querySelectorAll('[data-sub-group]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const group = btn.getAttribute('data-sub-group');
+        const val = btn.getAttribute('data-sub-val');
+        if (!group || !val) return;
+
+        document.querySelectorAll(`[data-sub-group="${group}"]`).forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        if (group === 'qty') {
+          state.subPlan.qty = parseFloat(val) || 1;
+        } else {
+          state.subPlan[group] = val;
+        }
+        updateSubscriptionSummary();
+      });
+    });
+
+    updateSubscriptionSummary();
+
+    subOrderBtn.addEventListener('click', () => {
+      const lang = state.currentLang;
+      const milkName = state.subPlan.milkType === 'cow'
+        ? (lang === 'hi' ? 'गाय का दूध (Cow Milk)' : 'Cow Milk')
+        : (lang === 'hi' ? 'भैंस का दूध (Buffalo Milk)' : 'Buffalo Milk');
+      const slotMap = {
+        morning: lang === 'hi' ? 'सुबह (6:00 - 9:00 AM)' : 'Morning (6:00 - 9:00 AM)',
+        evening: lang === 'hi' ? 'शाम (6:00 - 8:00 PM)' : 'Evening (6:00 - 8:00 PM)',
+        both: lang === 'hi' ? 'सुबह व शाम दोनों समय' : 'Morning & Evening Both'
+      };
+      const slotName = slotMap[state.subPlan.slot] || slotMap.morning;
+      const monthly = Math.round(state.subPlan.qty * 70 * 30);
+
+      const msg = lang === 'hi'
+        ? `नमस्ते माँ करणी दूध डेयरी, मैं रोज़ाना होम डिलीवरी (Daily Milk Plan) शुरू करना चाहता/चाहती हूँ:\n\n🥛 दूध: ${milkName}\n⚖️ प्रतिदिन मात्रा: ${state.subPlan.qty} kg\n🕒 डिलीवरी समय: ${slotName}\n💰 अनुमानित मासिक खर्च: ₹${monthly}\n\nकृपया मालपुरा में डिलीवरी कन्फर्म करें।`
+        : `Hello Maa Karni Dairy, I would like to start a Daily Milk Home Delivery Plan:\n\n🥛 Milk Type: ${milkName}\n⚖️ Daily Qty: ${state.subPlan.qty} kg\n🕒 Delivery Slot: ${slotName}\n💰 Estimated Monthly: ₹${monthly}\n\nPlease confirm availability in Malpura.`;
+
+      trackMetaPixel('Lead', {
+        content_name: 'Daily Milk Subscription',
+        milk_type: state.subPlan.milkType,
+        value: monthly,
+        currency: 'INR'
+      });
+
+      window.open(createWhatsAppUrl(msg), '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  /**
+   * FAQ Accordion Interaction
+   */
+  function setupFaqAccordion() {
+    document.querySelectorAll('.faq-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        if (!item) return;
+        const isOpen = item.classList.contains('open');
+
+        // Close others for clean UX
+        document.querySelectorAll('.faq-item.open').forEach((openItem) => {
+          openItem.classList.remove('open');
+          const b = openItem.querySelector('.faq-btn');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        });
+
+        if (!isOpen) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  }
+
+  /**
+   * Subtle Scroll Reveal for Cards
+   */
+  function setupScrollReveal() {
+    const cards = document.querySelectorAll('.product-card, .farm-card, .purity-card, .step-card, .review-card, .why-card, .contact-box');
+    if (!cards.length) return;
+
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    cards.forEach((c) => c.classList.add('reveal-card'));
+
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+    cards.forEach((c) => observer.observe(c));
+  }
+
+  /**
    * Active link highlighting based on current page URL & section scroll
    */
   function setupActiveNav() {
     const rawPath = window.location.pathname.toLowerCase();
     const currentPage = rawPath.substring(rawPath.lastIndexOf('/') + 1) || 'index.html';
 
+    const matchPage = (href) => {
+      if (!href || href.startsWith('#')) return false;
+      const cleanHref = href.split('?')[0].split('#')[0].toLowerCase();
+      return cleanHref === currentPage || (currentPage === '' && cleanHref === 'index.html');
+    };
+
     // 1. Highlight link matching current file
-    let pageMatched = false;
     elements.navLinks.forEach((link) => {
       const href = link.getAttribute('href');
-      if (href && (href === currentPage || (currentPage === '' && href === 'index.html'))) {
+      if (matchPage(href)) {
         link.classList.add('active');
-        pageMatched = true;
       } else if (href && !href.startsWith('#')) {
         link.classList.remove('active');
       }
@@ -557,7 +731,7 @@
     if (elements.mobileNavLinks) {
       elements.mobileNavLinks.forEach((link) => {
         const href = link.getAttribute('href');
-        if (href && (href === currentPage || (currentPage === '' && href === 'index.html'))) {
+        if (matchPage(href)) {
           link.classList.add('active');
         } else if (href && !href.startsWith('#')) {
           link.classList.remove('active');
@@ -568,7 +742,7 @@
     // 2. Highlight quick page-nav-strip pills and mobile bottom app bar tabs
     document.querySelectorAll('.page-nav-pill, .bottom-tab').forEach((link) => {
       const href = link.getAttribute('href');
-      if (href && (href === currentPage || (currentPage === '' && href === 'index.html'))) {
+      if (matchPage(href)) {
         link.classList.add('active');
       } else if (href && !href.startsWith('#')) {
         link.classList.remove('active');
