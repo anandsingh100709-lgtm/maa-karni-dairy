@@ -189,6 +189,8 @@ html {
   scroll-behavior: smooth;
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 body {
@@ -198,6 +200,8 @@ body {
   line-height: 1.6;
   font-weight: 400;
   overflow-x: hidden;
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
   /* Extra bottom padding on mobile for sticky action bar */
   padding-bottom: 0;
 }
@@ -2847,8 +2851,9 @@ button {
   }
 
   .brand-logo {
+    flex: 1;
     min-width: 0;
-    max-width: calc(100% - 145px);
+    max-width: none;
     gap: 8px;
     overflow: hidden;
   }
@@ -2985,6 +2990,214 @@ button {
 
   .location-card {
     padding: 24px 18px;
+  }
+
+  /* Comprehensive Mobile Phone Ergonomics & Zero Overflow Fixes */
+  .container {
+    padding: 0 14px;
+  }
+
+  .hero-section {
+    padding: 28px 0 46px 0;
+  }
+
+  .hero-grid,
+  .hero-layout {
+    gap: 24px;
+  }
+
+  .hero-title {
+    font-size: clamp(1.8rem, 7vw, 2.4rem);
+  }
+
+  .hero-tagline {
+    font-size: clamp(1.1rem, 4.5vw, 1.4rem);
+  }
+
+  .hero-desc {
+    font-size: 0.98rem;
+  }
+
+  .hero-image-card {
+    margin-bottom: 14px;
+  }
+
+  .hero-media-badge {
+    max-width: calc(100% - 16px);
+    padding: 6px 12px 6px 8px;
+    gap: 8px;
+  }
+
+  .hero-media-badge .badge-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+  }
+
+  .hero-media-badge .badge-content strong {
+    font-size: 0.82rem;
+  }
+
+  .hero-media-badge .badge-content span {
+    font-size: 0.7rem;
+  }
+
+  .hero-actions,
+  .hero-cta-group {
+    width: 100%;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hero-actions .btn-primary,
+  .hero-actions .btn-secondary,
+  .hero-cta-group .btn-primary,
+  .hero-cta-group .btn-secondary {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 18px;
+    font-size: 0.98rem;
+  }
+
+  .hero-features-row,
+  .hero-highlights {
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .hero-feature-pill,
+  .highlight-chip {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+  }
+
+  .products-section,
+  .farm-section,
+  .why-section,
+  .steps-section,
+  .delivery-section,
+  .reviews-section,
+  .purity-section,
+  .subscription-section,
+  .faq-section,
+  .bulk-section,
+  .payment-section,
+  .contact-section,
+  .location-section {
+    padding: 44px 0 !important;
+  }
+
+  .section-header {
+    margin-bottom: 28px;
+  }
+
+  .section-title {
+    font-size: clamp(1.45rem, 5.5vw, 1.9rem);
+  }
+
+  .section-subtitle {
+    font-size: 0.95rem;
+  }
+
+  .products-grid,
+  .farm-grid,
+  .why-grid,
+  .purity-grid,
+  .reviews-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .product-info {
+    padding: 16px;
+  }
+
+  .product-action-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .qty-stepper {
+    flex: 0 0 auto;
+  }
+
+  .btn-order-whatsapp {
+    flex: 1 1 160px;
+    min-height: 46px;
+  }
+
+  .next-page-card {
+    padding: 22px 14px;
+    margin: 26px 0 18px;
+  }
+
+  .next-page-title {
+    font-size: 1.15rem;
+  }
+
+  .btn-next-page-cta {
+    width: 100%;
+    font-size: 0.94rem;
+    padding: 12px 16px;
+  }
+
+  .sub-calc-box {
+    padding: 18px 14px;
+  }
+
+  .sub-pill-btn {
+    padding: 9px 8px;
+    font-size: 0.82rem;
+    min-height: 40px;
+  }
+
+  .faq-btn {
+    padding: 14px 16px;
+    font-size: 0.95rem;
+  }
+
+  .floating-page-nav {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    right: 10px;
+    padding: 5px 10px;
+    gap: 6px;
+    max-width: calc(100vw - 20px);
+  }
+
+  .floating-page-nav .float-page-tag {
+    font-size: 0.7rem;
+    padding: 2px 7px;
+  }
+
+  .floating-page-nav a {
+    font-size: 0.82rem;
+  }
+
+  .mobile-bottom-app-bar {
+    z-index: 1002;
+  }
+
+  .toast-notice {
+    bottom: calc(118px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, 100px);
+    max-width: calc(100vw - 28px);
+    width: max-content;
+    font-size: 0.84rem;
+  }
+
+  .toast-notice.show {
+    transform: translate(-50%, 0);
+  }
+
+  .site-footer {
+    padding: 42px 0 90px 0;
+  }
+
+  /* Prevent iOS Safari zoom on input focus */
+  input, select, textarea {
+    font-size: 16px !important;
   }
 }
 
